@@ -2,20 +2,15 @@
 Heart Disease Prediction — Testing Script (test.py)
 CSE 2 Final Requirement
 
-Loads the saved trained model (heart_disease_model.joblib) and supports:
-  1. Default evaluation mode (`python test.py`):
-     Evaluates the saved model on the held-out 20% test split (61 unseen
-     patients) and runs predictions on sample patient profiles.
-  2. Interactive patient testing (`python test.py --interactive`):
-     Prompts for 13 clinical measurements and predicts heart disease risk.
-  3. Batch CSV prediction (`python test.py --csv input.csv --output out.csv`):
-     Generates predictions for all rows in a CSV file.
+Rojas, James Benedict A.
+Sedigo, Micah G.
+Natividad, Kimberly Jireh D.
+
+BSCS 3A
 """
 
 import argparse
 import csv
-import io
-import zipfile
 from pathlib import Path
 
 import joblib
@@ -34,7 +29,6 @@ from sklearn.model_selection import train_test_split
 
 BASE_DIR = Path(__file__).parent
 DATA_CSV_PATH = BASE_DIR / "heart.csv"
-DATA_ZIP_PATH = BASE_DIR / "heart_data.zip"
 MODEL_PATH = BASE_DIR / "heart_disease_model.joblib"
 
 FEATURE_PROMPTS = [
@@ -63,21 +57,13 @@ def load_model(model_path: Path = MODEL_PATH) -> dict:
 
 
 def load_deduplicated_dataset(feature_names: list[str]) -> tuple[np.ndarray, np.ndarray]:
-    if DATA_CSV_PATH.exists():
-        with open(DATA_CSV_PATH, mode="r", newline="", encoding="utf-8") as f:
-            rows = list(csv.DictReader(f))
-    elif DATA_ZIP_PATH.exists():
-        with zipfile.ZipFile(DATA_ZIP_PATH, "r") as zf:
-            csv_members = [m for m in zf.namelist() if m.lower().endswith(".csv")]
-            if not csv_members:
-                raise FileNotFoundError(f"No CSV file found inside {DATA_ZIP_PATH}")
-            with zf.open(csv_members[0]) as raw_file:
-                text_stream = io.TextIOWrapper(raw_file, encoding="utf-8", newline="")
-                rows = list(csv.DictReader(text_stream))
-    else:
+    if not DATA_CSV_PATH.exists():
         raise FileNotFoundError(
-            f"Dataset not found. Place 'heart.csv' or 'heart_data.zip' in {BASE_DIR}"
+            f"Dataset not found. Place 'heart.csv' in {BASE_DIR}"
         )
+
+    with open(DATA_CSV_PATH, mode="r", newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
 
     X_raw = np.array([[float(r[col]) for col in feature_names] for r in rows], dtype=np.float64)
     y_raw = np.array([int(r["target"]) for r in rows], dtype=np.int64)

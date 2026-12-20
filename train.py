@@ -2,16 +2,14 @@
 Heart Disease Prediction — Training Script (train.py)
 CSE 2 Final Requirement
 
-Loads the Kaggle Heart Disease dataset (heart.csv or heart_data.zip), removes
-duplicate records to prevent train/test data leakage, compares four machine
-learning classifiers via 5-fold stratified cross-validation, evaluates the best
-model on a held-out 20% test set, and saves the trained pipeline to
-heart_disease_model.joblib.
+Rojas, James Benedict A.
+Sedigo, Micah G.
+Natividad, Kimberly Jireh D.
+
+BSCS 3A
 """
 
 import csv
-import io
-import zipfile
 from pathlib import Path
 
 import joblib
@@ -37,7 +35,6 @@ from sklearn.svm import SVC
 
 BASE_DIR = Path(__file__).parent
 DATA_CSV_PATH = BASE_DIR / "heart.csv"
-DATA_ZIP_PATH = BASE_DIR / "heart_data.zip"
 MODEL_PATH = BASE_DIR / "heart_disease_model.joblib"
 
 FEATURE_NAMES = [
@@ -64,22 +61,14 @@ BINARY_IDX = [FEATURE_NAMES.index(c) for c in ["sex", "fbs", "exang"]]
 
 
 def load_dataset() -> tuple[np.ndarray, np.ndarray, int, int]:
-    """Load heart.csv directly or from heart_data.zip, and deduplicate rows."""
-    if DATA_CSV_PATH.exists():
-        with open(DATA_CSV_PATH, mode="r", newline="", encoding="utf-8") as f:
-            rows = list(csv.DictReader(f))
-    elif DATA_ZIP_PATH.exists():
-        with zipfile.ZipFile(DATA_ZIP_PATH, "r") as zf:
-            csv_members = [m for m in zf.namelist() if m.lower().endswith(".csv")]
-            if not csv_members:
-                raise FileNotFoundError(f"No CSV file found inside {DATA_ZIP_PATH}")
-            with zf.open(csv_members[0]) as raw_file:
-                text_stream = io.TextIOWrapper(raw_file, encoding="utf-8", newline="")
-                rows = list(csv.DictReader(text_stream))
-    else:
+    """Load heart.csv and remove exact duplicate rows."""
+    if not DATA_CSV_PATH.exists():
         raise FileNotFoundError(
-            f"Dataset not found. Place 'heart.csv' or 'heart_data.zip' in {BASE_DIR}"
+            f"Dataset not found. Place 'heart.csv' in {BASE_DIR}"
         )
+
+    with open(DATA_CSV_PATH, mode="r", newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
 
     X_raw = np.array([[float(r[col]) for col in FEATURE_NAMES] for r in rows], dtype=np.float64)
     y_raw = np.array([int(r[TARGET_NAME]) for r in rows], dtype=np.int64)
