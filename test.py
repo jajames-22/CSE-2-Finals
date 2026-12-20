@@ -4,7 +4,7 @@ CSE 2 Final Requirement
 
 Rojas, James Benedict A.
 Sedigo, Micah G.
-Natividad, Kimberly Jireh D.
+Natividad, Kimberly Jireh R.
 
 BSCS 3A
 """
